@@ -27,18 +27,21 @@ def count_separators(coverage):
 
 def score_grid(warped):
     mask = cv2.adaptiveThreshold(warped, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 5)
+    horizontal_close = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 1))
+    vertical_close = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 5))
+    horizontal_mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, horizontal_close)
+    vertical_mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, vertical_close)
     horizontal_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (90, 1))
     vertical_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 90))
-    horizontal = cv2.morphologyEx(mask, cv2.MORPH_OPEN, horizontal_kernel)
-    vertical = cv2.morphologyEx(mask, cv2.MORPH_OPEN, vertical_kernel)
+    horizontal = cv2.morphologyEx(horizontal_mask, cv2.MORPH_OPEN, horizontal_kernel)
+    vertical = cv2.morphologyEx(vertical_mask, cv2.MORPH_OPEN, vertical_kernel)
     row_coverage = (horizontal > 0).astype(np.float32).mean(axis = 1)
     col_coverage = (vertical > 0).astype(np.float32).mean(axis = 0)
     rows = count_separators(row_coverage)
     cols = count_separators(col_coverage)
     return rows, cols
 
-def detect_grids(gray):
-    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+def detect_grids_from_mask(gray, mask):
     contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
     sorted_contours = sorted(contours, key = cv2.contourArea, reverse = True)
 
@@ -61,6 +64,16 @@ def detect_grids(gray):
             valid_grids.append((polygon, warped))
 
     return valid_grids
+
+def detect_grids(gray):
+    mask = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 5)
+    grids = detect_grids_from_mask(gray, mask)
+    if grids:
+        return grids
+
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+    return detect_grids_from_mask(gray, mask)
 
 def main():
     input_path, output_path = sys.argv[1:]
