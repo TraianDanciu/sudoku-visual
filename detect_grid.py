@@ -1,27 +1,6 @@
 import sys
 import cv2
 import numpy as np
-import matplotlib.pyplot as plt
-
-input_path, output_path = sys.argv[1:]
-image = cv2.imread(input_path)
-if image is None:
-    raise SystemExit(f"Could not read image: {input_path}")
-
-gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-_, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-sorted_contours = sorted(contours, key = cv2.contourArea, reverse = True)
-
-candidates = []
-min_area = 0.02 * gray.size
-for i in range(len(sorted_contours)):
-    contour = sorted_contours[i]
-    perimeter = cv2.arcLength(contour, True)
-    polygon = cv2.approxPolyDP(contour, 0.02 * perimeter, True)
-    area = cv2.contourArea(contour)
-    if len(polygon) == 4 and cv2.isContourConvex(polygon) and area >= min_area:
-        candidates.append(polygon)
 
 def warp_candidate(gray, polygon):
     corners = polygon.reshape(4, 2).astype(np.float32)
@@ -58,19 +37,48 @@ def score_grid(warped):
     cols = count_separators(col_coverage)
     return rows, cols
 
-valid_grids = []
-for index, polygon in enumerate(candidates):
-    warped = warp_candidate(gray, polygon)
-    rows, cols = score_grid(warped)
-    score = rows + cols
-    if rows >= 6 and cols >= 6:
-        valid_grids.append(polygon)
+def detect_grids(gray):
+    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    sorted_contours = sorted(contours, key = cv2.contourArea, reverse = True)
 
-if not valid_grids:
-    raise SystemExit("Could not find the Sudoku grid")
+    candidates = []
+    min_area = 0.02 * gray.size
+    for i in range(len(sorted_contours)):
+        contour = sorted_contours[i]
+        perimeter = cv2.arcLength(contour, True)
+        polygon = cv2.approxPolyDP(contour, 0.02 * perimeter, True)
+        area = cv2.contourArea(contour)
+        if len(polygon) == 4 and cv2.isContourConvex(polygon) and area >= min_area:
+            candidates.append(polygon)
 
-result = image.copy()
-cv2.polylines(result, valid_grids, True, (0, 255, 0), 3)
+    valid_grids = []
+    for index, polygon in enumerate(candidates):
+        warped = warp_candidate(gray, polygon)
+        rows, cols = score_grid(warped)
+        score = rows + cols
+        if rows >= 6 and cols >= 6:
+            valid_grids.append((polygon, warped))
 
-if not cv2.imwrite(output_path, result):
-    raise SystemExit(f"Could not save image: {output_path}")
+    return valid_grids
+
+def main():
+    input_path, output_path = sys.argv[1:]
+    image = cv2.imread(input_path)
+    if image is None:
+        raise SystemExit(f"Could not read image: {input_path}")
+
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    grids = detect_grids(gray)
+    if not grids:
+        raise SystemExit("Could not find the Sudoku grid")
+
+    result = image.copy()
+    polygons = [polygon for polygon, warped in grids]
+    cv2.polylines(result, polygons, True, (0, 255, 0), 3)
+
+    if not cv2.imwrite(output_path, result):
+        raise SystemExit(f"Could not save image: {output_path}")
+
+if __name__ == "__main__":
+    main()
