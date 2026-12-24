@@ -1,5 +1,7 @@
 import sys
 import cv2
+import numpy as np
+import matplotlib.pyplot as plt
 
 input_path, output_path = sys.argv[1:]
 image = cv2.imread(input_path)
@@ -11,21 +13,64 @@ _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 sorted_contours = sorted(contours, key = cv2.contourArea, reverse = True)
 
-grid = None
+candidates = []
+min_area = 0.02 * gray.size
 for i in range(len(sorted_contours)):
     contour = sorted_contours[i]
     perimeter = cv2.arcLength(contour, True)
     polygon = cv2.approxPolyDP(contour, 0.02 * perimeter, True)
-    _, _, width, height = cv2.boundingRect(polygon)
-    if len(polygon) == 4 and cv2.isContourConvex(polygon) and min(width, height) / max(width, height) >= 0.9:
-        grid = contour
-        break
+    area = cv2.contourArea(contour)
+    if len(polygon) == 4 and cv2.isContourConvex(polygon) and area >= min_area:
+        candidates.append(polygon)
 
-if grid is None:
+def warp_candidate(gray, polygon):
+    corners = polygon.reshape(4, 2).astype(np.float32)
+    center = corners.mean(axis = 0)
+    offsets = corners - center
+    angles = np.arctan2(offsets[:, 1], offsets[:, 0])
+    corners = corners[np.argsort(angles)]
+    size = 450
+    target = np.float32([
+        [0, 0],
+        [size - 1, 0],
+        [size - 1, size - 1],
+        [0, size - 1]
+    ])
+    matrix = cv2.getPerspectiveTransform(corners, target)
+    return cv2.warpPerspective(gray, matrix, (size, size))
+
+def count_separators(coverage):
+    count = 0
+    for pos in range(50, 450, 50):
+        if coverage[pos - 8 : pos + 9].max() >= 0.5:
+            count += 1
+    return count
+
+def score_grid(warped):
+    mask = cv2.adaptiveThreshold(warped, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 5)
+    horizontal_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (90, 1))
+    vertical_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 90))
+    horizontal = cv2.morphologyEx(mask, cv2.MORPH_OPEN, horizontal_kernel)
+    vertical = cv2.morphologyEx(mask, cv2.MORPH_OPEN, vertical_kernel)
+    row_coverage = (horizontal > 0).astype(np.float32).mean(axis = 1)
+    col_coverage = (vertical > 0).astype(np.float32).mean(axis = 0)
+    rows = count_separators(row_coverage)
+    cols = count_separators(col_coverage)
+    return rows, cols
+
+valid_grids = []
+for index, polygon in enumerate(candidates):
+    warped = warp_candidate(gray, polygon)
+    rows, cols = score_grid(warped)
+    score = rows + cols
+    if rows >= 6 and cols >= 6:
+        valid_grids.append(polygon)
+
+if not valid_grids:
     raise SystemExit("Could not find the Sudoku grid")
 
 result = image.copy()
-cv2.polylines(result, [grid], isClosed = True, color = (0, 255, 0), thickness = 3)
+cv2.polylines(result, valid_grids, True, (0, 255, 0), 3)
 
 if not cv2.imwrite(output_path, result):
     raise SystemExit(f"Could not save image: {output_path}")
