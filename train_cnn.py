@@ -103,7 +103,7 @@ def main():
     X_train, y_train = build_cell_dataset(train_boards, attempts = 5)
     X_val, y_val = build_cell_dataset(val_boards, attempts = 5)
     best_weights = train_model(X_train, y_train, X_val, y_val)
-    torch.save(best_weights, "output/best_weights.pt")
+    torch.save(best_weights, "models/best_weights.pt")
 
 if __name__ == "__main__":
     main()
