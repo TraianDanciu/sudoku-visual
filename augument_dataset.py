@@ -3,6 +3,7 @@ import torch
 from torchvision.transforms import v2
 from detect_grid import detect_grids, extract_cells
 import numpy as np
+from pathlib import Path
 
 def build_cell_dataset(boards, attempts):
     policy = v2.Compose([
@@ -16,7 +17,8 @@ def build_cell_dataset(boards, attempts):
     cells = []
     labels = []
     for index, row in boards.iterrows():
-        image = cv2.imread("input/" + row["image"], cv2.IMREAD_GRAYSCALE)
+        image_path = Path(__file__).resolve().parent / "input" / row["image"]
+        image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
         cell_labels = row[cell_columns].to_numpy()
         grids = detect_grids(image)
         if len(grids) != 1:

@@ -98,12 +98,14 @@ def train_model(X_train, y_train, X_val, y_val):
 
 def main():
     torch.manual_seed(0)
-    boards = pd.read_csv("dataset/labels.csv")
+    labels_path = Path(__file__).resolve().parent / "dataset" / "labels.csv"
+    boards = pd.read_csv(labels_path)
     train_boards, val_boards = train_test_split(boards, test_size = 0.2, random_state = 42)
     X_train, y_train = build_cell_dataset(train_boards, attempts = 5)
     X_val, y_val = build_cell_dataset(val_boards, attempts = 5)
     best_weights = train_model(X_train, y_train, X_val, y_val)
-    torch.save(best_weights, "models/best_weights.pt")
+    weights_path = Path(__file__).resolve().parent / "models" / "best_weights.pt"
+    torch.save(best_weights, weights_path)
 
 if __name__ == "__main__":
     main()
