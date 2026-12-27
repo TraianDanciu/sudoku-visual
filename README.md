@@ -31,6 +31,36 @@ python recognize_sudoku.py input/sudoku.png
 
 To solve a grid from text, run `python sudoku_solver.py` and enter nine rows of nine space-separated integers. Use `0` for blank cells. The solver prints the solution or reports an invalid grid, no solution, or multiple solutions.
 
+## Web interface
+
+Run the site locally with Python 3.12:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-web.txt
+python web_local.py
+```
+
+Open [localhost:8000](http://127.0.0.1:8000). You can upload a JPG, PNG or WebP, or use the built-in example. The site marks grids that need attention in red, allows you to correct the detected digits, and offers the annotated image as a PNG. Photos are processed in memory and aren't retained by the application.
+
+The web API uses OpenCV to run the included ONNX export of the same model used by the CLI. After changing the trained weights, install the training requirements and `onnx`, then run `python -m models.export_onnx` to update the web model.
+
+### Vercel deployment
+
+Stage a clean deployment directory with only the web assets, API and runtime dependencies:
+
+```bash
+staging_dir="$(mktemp -d)/sudoku-visual"
+sh scripts/stage-vercel.sh "$staging_dir"
+cd "$staging_dir"
+vercel login
+vercel link --project sudoku-visual
+vercel deploy --prod
+```
+
+Share the production domain printed by Vercel for testing. Open it in a fresh browser session to confirm visitors can use the solver without signing in.
+
 ## Image-to-image pipeline
 
 The pipeline command takes the input and output image paths:
