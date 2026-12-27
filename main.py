@@ -1,6 +1,6 @@
 import cv2
 from recognize_sudoku import recognize_sudokus
-from sudoku_solver import solve_sudoku
+from sudoku_solver import SudokuSolutionError, solve_sudoku
 from draw_sudoku_solutions import draw_sudoku_solutions
 import sys
 
@@ -19,15 +19,18 @@ def main():
         raise SystemExit("Could not find any Sudoku grid")
 
     solved_grids = []
+    failed_grids = []
     for index, (matrix, corners) in enumerate(grids, start = 1):
         try:
             solved_matrix = solve_sudoku(matrix)
-        except SystemExit as error:
-            raise SystemExit(f"Grid {index}: {error}") from None
+        except SudokuSolutionError as error:
+            print(f"Grid {index}: {error}", file = sys.stderr)
+            failed_grids.append((index, corners))
+            continue
 
         solved_grids.append((corners, matrix, solved_matrix))
 
-    result = draw_sudoku_solutions(image, solved_grids)
+    result = draw_sudoku_solutions(image, solved_grids, failed_grids)
 
     try:
         saved = cv2.imwrite(output_path, result)
