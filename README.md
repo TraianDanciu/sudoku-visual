@@ -33,13 +33,13 @@ To solve a grid from text, run `python sudoku_solver.py` and enter nine rows of 
 
 ## Image-to-image pipeline
 
-The planned pipeline command takes the input and output image paths:
+The pipeline command takes the input and output image paths:
 
 ```bash
 python3 main.py input/sudoku.png output/sudoku-solved.png
 ```
 
-It will save one image with the solutions drawn over all detected grids. If a detected grid cannot be solved uniquely, the command will report the grid number and the reason before writing the output.
+The command saves one image with the missing digits filled in for grids with a unique solution. Based on the recognized digits, grids outlined in red have no solution or more than one solution. Match the label on each red outline, such as `Grid 2`, to the reason printed in the terminal. Grid numbers follow detection order.
 
 ## Project files
 
@@ -48,5 +48,5 @@ It will save one image with the solutions drawn over all detected grids. If a de
 | [detect_grid.py](detect_grid.py) | Finds grid corners and extracts cells from perspective-corrected grids. |
 | [recognize_sudoku.py](recognize_sudoku.py) | Returns a 9×9 digit matrix and corner coordinates for each detected grid. |
 | [sudoku_solver.py](sudoku_solver.py) | Validates the clues and finds a unique solution. |
-| [draw_sudoku_solutions.py](draw_sudoku_solutions.py) | Draws the solved digits in the originally blank cells. |
+| [draw_sudoku_solutions.py](draw_sudoku_solutions.py) | Draws solved digits in the originally blank cells and outlines grids without a unique solution in red. |
 | [train_cnn.py](train_cnn.py) | Defines and trains the digit recognition model. The training images are in [dataset/images/](dataset/images/), with labels in [dataset/labels.csv](dataset/labels.csv). |

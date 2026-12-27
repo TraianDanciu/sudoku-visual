@@ -2,6 +2,9 @@ import numpy as np
 
 FULL_MASK = (1 << 10) - 2
 
+class SudokuSolutionError(SystemExit):
+    """The Sudoku grid does not have exactly one solution."""
+
 def set_digit(matrix, i, j, digit, viz_lin, viz_col, viz_square):
     if viz_lin[i] & (1 << digit) != 0 or viz_col[j] & (1 << digit) != 0 or viz_square[i // 3][j // 3] & (1 << digit) != 0:
         return False
@@ -83,7 +86,7 @@ def bkt(matrix, viz_lin, viz_col, viz_square):
         small_solved = bkt(matrix, viz_lin, viz_col, viz_square)
         if not small_solved is None:
             if not solved is None:
-                raise SystemExit("Sudoku grid has multiple solutions")
+                raise SudokuSolutionError("Sudoku grid has multiple solutions")
             solved = small_solved
 
         viz_lin[i] ^= (1 << digit)
@@ -110,19 +113,21 @@ def solve_sudoku(matrix):
         for j in range(9):
             if matrix[i][j] != 0:
                 if viz_lin[i] & (1 << matrix[i][j]) != 0:
-                    raise SystemExit(f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in row {i + 1}")
+                    raise SudokuSolutionError(f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in row {i + 1}")
                 viz_lin[i] |= (1 << matrix[i][j])
                 if viz_col[j] & (1 << matrix[i][j]) != 0:
-                    raise SystemExit(f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in column {j + 1}")
+                    raise SudokuSolutionError(f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in column {j + 1}")
                 viz_col[j] |= (1 << matrix[i][j])
                 if viz_square[i // 3][j // 3] & (1 << matrix[i][j]) != 0:
-                    raise SystemExit(f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in the 3x3 box at "
-                                     f"rows {i - (i % 3) + 1}-{i - (i % 3) + 3}, columns {j - (j % 3) + 1}-{j - (j % 3) + 3}")
+                    raise SudokuSolutionError(
+                        f"Invalid Sudoku grid: digit {matrix[i][j]} appears more than once in the 3x3 box at "
+                        f"rows {i - (i % 3) + 1}-{i - (i % 3) + 3}, columns {j - (j % 3) + 1}-{j - (j % 3) + 3}"
+                    )
                 viz_square[i // 3][j // 3] |= (1 << matrix[i][j])
 
     solved = bkt(matrix, viz_lin, viz_col, viz_square)
     if solved is None:
-        raise SystemExit("Sudoku grid has no solution")
+        raise SudokuSolutionError("Sudoku grid has no solution")
     return solved
 
 def main():
