@@ -74,15 +74,22 @@ def detect_grids_from_mask(gray, mask):
 
     return valid_grids
 
+def same_grid(first, second):
+    intersection, _ = cv2.intersectConvexConvex(first, second)
+    union = cv2.contourArea(first) + cv2.contourArea(second) - intersection
+    return intersection >= 0.9 * union
+
 def detect_grids(gray):
     mask = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 5)
     grids = detect_grids_from_mask(gray, mask)
-    if grids:
-        return grids
 
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
-    return detect_grids_from_mask(gray, mask)
+    closed_mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+
+    for polygon, warped in detect_grids_from_mask(gray, closed_mask):
+        if not any(same_grid(polygon, existing) for existing, _ in grids):
+            grids.append((polygon, warped))
+    return grids
 
 def extract_cells(warped):
     cells = []
