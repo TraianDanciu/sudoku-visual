@@ -82,3 +82,9 @@ The command saves one image with the missing digits filled in for grids with a u
 | [sudoku_solver.py](sudoku_solver.py) | Validates the clues and finds a unique solution. |
 | [draw_sudoku_solutions.py](draw_sudoku_solutions.py) | Draws solved digits in the originally blank cells and outlines grids without a unique solution in red. |
 | [train_cnn.py](train_cnn.py) | Defines and trains the digit recognition model. The training images are in [dataset/images/](dataset/images/), with labels in [dataset/labels.csv](dataset/labels.csv). |
+
+## License
+
+The project's source code and documentation are available under the [MIT License](LICENSE).
+
+Dataset files, trained model weights, and demo images require separate permissions. The bundled Figtree font is distributed under the [SIL Open Font License](public/fonts/OFL.txt).
