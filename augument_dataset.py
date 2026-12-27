@@ -17,7 +17,7 @@ def build_cell_dataset(boards, attempts):
     cells = []
     labels = []
     for index, row in boards.iterrows():
-        image_path = Path(__file__).resolve().parent / "input" / row["image"]
+        image_path = Path(__file__).resolve().parent / "dataset" / "images" / row["image"]
         image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
         cell_labels = row[cell_columns].to_numpy()
         grids = detect_grids(image)

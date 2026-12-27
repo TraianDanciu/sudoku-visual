@@ -49,4 +49,4 @@ It will save one image with the solutions drawn over all detected grids. If a de
 | [recognize_sudoku.py](recognize_sudoku.py) | Returns a 9×9 digit matrix and corner coordinates for each detected grid. |
 | [sudoku_solver.py](sudoku_solver.py) | Validates the clues and finds a unique solution. |
 | [draw_sudoku_solutions.py](draw_sudoku_solutions.py) | Draws the solved digits in the originally blank cells. |
-| [train_cnn.py](train_cnn.py) | Defines and trains the digit recognition model. Retraining requires the images referenced in [dataset/labels.csv](dataset/labels.csv) in `input/`. |
+| [train_cnn.py](train_cnn.py) | Defines and trains the digit recognition model. The training images are in [dataset/images/](dataset/images/), with labels in [dataset/labels.csv](dataset/labels.csv). |
