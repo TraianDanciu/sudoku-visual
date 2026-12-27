@@ -1,36 +1,52 @@
 # Sudoku Visual
 
-The first experiment takes a screenshot of a Sudoku puzzle and saves a copy with the grid outline drawn over it.
+Sudoku Visual detects Sudoku grids in an image, recognizes the digits with a trained model, and solves each grid that has exactly one solution. The overlay renderer projects the missing digits back onto the original image, preserving the given clues.
 
-## Set up Python and OpenCV
+## Setup
 
-From the project directory on Linux or macOS, with Python 3 installed:
+Use Python 3.12. From the repository root on Linux or macOS, run:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -c 'import cv2; print(cv2.__version__)'
-```
-
-## Run the experiment
-
-Save your implementation as `detect_grid.py` in the project root. Have it accept two positional arguments: the input screenshot path and the output image path.
-
-Create the image directories and put a screenshot at `input/sudoku.png`:
-
-```bash
 mkdir -p input output
 ```
 
-Once the script is implemented, run it from the project root with the virtual environment active:
+The digit recognizer runs on the CPU and uses the included weights at `models/best_weights.pt`. Put your own Sudoku image at `input/sudoku.png`. Git ignores the `input/` and `output/` directories.
+
+## Run the available tools
+
+Draw outlines around the detected grids:
 
 ```bash
 python detect_grid.py input/sudoku.png output/sudoku-outline.png
 ```
 
-Open `output/sudoku-outline.png` to check the overlay. Git ignores the `input/` and `output/` directories.
+Print the recognized digits and corner coordinates for each grid:
 
-## Git workflow
+```bash
+python recognize_sudoku.py input/sudoku.png
+```
 
-Use `experiment/grid-outline` for the first experiment. Push your commits to that branch and open a pull request targeting `main` when the experiment is ready.
+To solve a grid from text, run `python sudoku_solver.py` and enter nine rows of nine space-separated integers. Use `0` for blank cells. The solver prints the solution or reports an invalid grid, no solution, or multiple solutions.
+
+## Image-to-image pipeline
+
+The planned pipeline command takes the input and output image paths:
+
+```bash
+python3 main.py input/sudoku.png output/sudoku-solved.png
+```
+
+It will save one image with the solutions drawn over all detected grids. If a detected grid cannot be solved uniquely, the command will report the grid number and the reason before writing the output.
+
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| [detect_grid.py](detect_grid.py) | Finds grid corners and extracts cells from perspective-corrected grids. |
+| [recognize_sudoku.py](recognize_sudoku.py) | Returns a 9×9 digit matrix and corner coordinates for each detected grid. |
+| [sudoku_solver.py](sudoku_solver.py) | Validates the clues and finds a unique solution. |
+| [draw_sudoku_solutions.py](draw_sudoku_solutions.py) | Draws the solved digits in the originally blank cells. |
+| [train_cnn.py](train_cnn.py) | Defines and trains the digit recognition model. Retraining requires the images referenced in [dataset/labels.csv](dataset/labels.csv) in `input/`. |
