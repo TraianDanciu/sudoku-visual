@@ -1,12 +1,13 @@
 from detect_grid import detect_grids, extract_cells
-from train_cnn import CNN
 import numpy as np
 import cv2
-import torch
 import sys
 from pathlib import Path
 
 def load_model():
+    import torch
+    from train_cnn import CNN
+
     model = CNN()
     weights_path = Path(__file__).resolve().parent / "models" / "best_weights.pt"
     weights = torch.load(weights_path, map_location = "cpu", weights_only = True)
@@ -15,6 +16,8 @@ def load_model():
     return model
 
 def predict_matrix(model, warped):
+    import torch
+
     cells = np.stack(extract_cells(warped))
     cells_tensor = torch.tensor(cells, dtype = torch.float32).unsqueeze(1) / 255
     with torch.no_grad():
@@ -22,7 +25,7 @@ def predict_matrix(model, warped):
         predictions = logits.argmax(dim = 1)
     return predictions.reshape(9, 9).tolist()
 
-def recognize_sudokus(image):
+def recognize_sudokus(image, *, predict=None):
     if image is None:
         raise SystemExit("Could not read the input image.")
 
@@ -31,10 +34,15 @@ def recognize_sudokus(image):
     if not grids:
         return []
 
-    model = load_model()
+    if predict is None:
+        model = load_model()
+
+        def predict(warped):
+            return predict_matrix(model, warped)
+
     results = []
     for polygon, warped in grids:
-        matrix = predict_matrix(model, warped)
+        matrix = predict(warped)
         results.append((matrix, polygon.reshape(4, 2).tolist()))
     return results
 

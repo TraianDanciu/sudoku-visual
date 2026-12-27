@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Solve Sudoku from a photo and download the solution drawn on the original image.">
+  <meta name="theme-color" content="#f6f7f1">
+  <title>Sudoku Visual — Solve from a photo</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/fonts/font.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header frame">
+    <a class="brand" href="/" aria-label="Sudoku Visual home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Sudoku Visual
+    </a>
+    <a class="nav-link" href="#about">How it works</a>
+  </header>
+
+  <main class="frame">
+    <section class="workspace" aria-labelledby="heading">
+      <div class="intro">
+        <h1 class="ts-title" id="heading">Solve Sudoku<br>from a photo.</h1>
+        <p>Upload a photo or screenshot. Get the missing digits drawn right on your image.</p>
+      </div>
+      <div class="workbench">
+        <section class="upload-panel" aria-label="Upload a Sudoku image">
+          <div class="drop-area" id="drop-area">
+            <span class="upload-mark" aria-hidden="true">↑</span>
+            <h2>Drop a Sudoku image</h2>
+            <p>JPG, PNG or WebP</p>
+            <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" class="button primary" id="choose">Choose image</button>
+            <input id="camera-file" type="file" accept="image/*" capture="environment" hidden>
+            <button type="button" class="button secondary camera" id="camera">Take a photo</button>
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="button text-button" id="example">Try an example <span aria-hidden="true">↗</span></button>
+            <p>Photos are processed without being saved.</p>
+          </div>
+          <p id="file-status" class="file-status" role="status" hidden></p>
+          <p id="error" class="error" role="alert" hidden></p>
+        </section>
+
+        <section class="result-panel" aria-labelledby="result-title" id="result-panel">
+          <div class="result-toolbar">
+            <h2 id="result-title" tabindex="-1">Example</h2>
+            <div class="view-switch" role="group" aria-label="Image view">
+              <button type="button" id="original-view" aria-pressed="false">Original</button>
+              <button type="button" id="solved-view" aria-pressed="true">Solution</button>
+            </div>
+          </div>
+          <figure class="image-stage">
+            <img id="image" src="/example-solved.webp" width="860" height="700" alt="Example Sudoku with the missing digits filled in green.">
+          </figure>
+          <div class="result-footer">
+            <p id="result-status"><span class="legend-dot"></span>Green digits are the answers.</p>
+            <a class="button secondary" id="download" download="sudoku-solved.png" hidden>Download PNG <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul id="grids" class="grids" aria-label="Detected Sudoku grids" hidden></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">How it works</h2>
+      <p>Sudoku Visual finds each grid, reads the clues with a trained digit recognition model, and fills in grids with exactly one solution. If a digit was misread, you can edit the clues and solve that grid again.</p>
+      <a href="https://github.com/TraianDanciu/sudoku-visual">View the source on GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <header class="editor-header">
+        <div>
+          <h2 id="editor-title">Edit detected digits</h2>
+          <p>Compare the clues with the photo. Leave empty cells blank.</p>
+        </div>
+        <button type="button" class="button secondary" id="close-editor">Close</button>
+      </header>
+      <p class="error" id="editor-error" role="alert" hidden></p>
+      <div class="editor-layout">
+        <figure><canvas id="grid-crop" role="img" aria-label="Grid cropped from your original photo"></canvas><figcaption>Original grid</figcaption></figure>
+        <div id="cells" class="cells" role="group" aria-label="Detected digits"></div>
+      </div>
+      <footer class="editor-footer">
+        <button type="submit" class="button primary" id="resubmit">Solve again</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
