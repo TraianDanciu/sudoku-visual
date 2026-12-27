@@ -2,6 +2,8 @@
 
 Sudoku Visual detects Sudoku grids in an image, recognizes the digits with a trained model, and solves each grid that has exactly one solution. The overlay renderer projects the missing digits back onto the original image, preserving the given clues.
 
+The web app is hosted on Vercel. [Open Sudoku Visual](https://sudoku-visual-psi.vercel.app/).
+
 ## Setup
 
 Use Python 3.12. From the repository root on Linux or macOS, run:
@@ -33,7 +35,7 @@ To solve a grid from text, run `python sudoku_solver.py` and enter nine rows of 
 
 ## Web interface
 
-Run the site locally with Python 3.12:
+If you already installed the CLI and training dependencies from `requirements.txt`, run `python web_local.py` in that environment. For a fresh web-only environment with Python 3.12, use `requirements-web.txt`:
 
 ```bash
 python3.12 -m venv .venv
@@ -48,7 +50,7 @@ The web API uses OpenCV to run the included ONNX export of the same model used b
 
 ### Vercel deployment
 
-Stage a clean deployment directory with only the web assets, API and runtime dependencies:
+The Vercel deployment uses `requirements-web.txt` for its Python runtime. The staging script copies it to the deployment directory as `requirements.txt`, alongside the web assets and API. To redeploy:
 
 ```bash
 staging_dir="$(mktemp -d)/sudoku-visual"
