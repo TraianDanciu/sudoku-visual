@@ -2,8 +2,8 @@ import sys
 import cv2
 import numpy as np
 
-def warp_candidate(gray, polygon):
-    corners = polygon.reshape(4, 2).astype(np.float32)
+def grid_perspective_transform(polygon):
+    corners = np.asarray(polygon, dtype = np.float32).reshape(4, 2).astype(np.float32)
     center = corners.mean(axis = 0)
     offsets = corners - center
     angles = np.arctan2(offsets[:, 1], offsets[:, 0])
@@ -21,8 +21,11 @@ def warp_candidate(gray, polygon):
         [size - 1, size - 1],
         [0, size - 1]
     ])
-    matrix = cv2.getPerspectiveTransform(corners, target)
-    return cv2.warpPerspective(gray, matrix, (size, size))
+    return cv2.getPerspectiveTransform(corners, target)
+
+def warp_candidate(gray, polygon):
+    matrix = grid_perspective_transform(polygon)
+    return cv2.warpPerspective(gray, matrix, (450, 450))
 
 def count_separators(coverage):
     count = 0
